@@ -1,0 +1,96 @@
+CREATE DATABASE BD_GestionB2B;
+GO
+
+USE BD_GestionB2B;
+GO
+
+-- 1. Tabla de Clientes Corporativos B2B
+CREATE TABLE Clientes (
+    IdCliente INT IDENTITY(1,1) PRIMARY KEY,
+    RUC CHAR(11) NOT NULL UNIQUE,
+    RazonSocial VARCHAR(150) NOT NULL,
+    Contacto VARCHAR(100) NOT NULL,
+    Correo VARCHAR(100) NOT NULL,
+    Telefono VARCHAR(20) NOT NULL,
+    Activo BIT NOT NULL DEFAULT 1
+);
+GO
+
+-- 2. Tabla de Operaciones Aduaneras / Logísticas
+CREATE TABLE Operaciones (
+    IdOperacion INT IDENTITY(1,1) PRIMARY KEY,
+    CodigoOperacion VARCHAR(20) NOT NULL UNIQUE,
+    Descripcion VARCHAR(200) NOT NULL,
+    IdCliente INT NULL,
+    Estado VARCHAR(20) NOT NULL DEFAULT 'Activa',
+    CONSTRAINT FK_Operaciones_Clientes FOREIGN KEY (IdCliente) REFERENCES Clientes(IdCliente)
+);
+GO
+
+-- 3. Catálogo de Conceptos de Cobro
+CREATE TABLE ConceptosCobro (
+    IdConcepto INT IDENTITY(1,1) PRIMARY KEY,
+    Nombre VARCHAR(100) NOT NULL,
+    MontoBase DECIMAL(10,2) NOT NULL,
+    Activo BIT NOT NULL DEFAULT 1
+);
+GO
+
+-- 4. Tabla de Deudas Emitidas por Operación
+CREATE TABLE Deudas (
+    IdDeuda INT IDENTITY(1,1) PRIMARY KEY,
+    IdOperacion INT NOT NULL,
+    IdConcepto INT NOT NULL,
+    Periodo VARCHAR(20) NOT NULL,
+    Monto DECIMAL(10,2) NOT NULL,
+    FechaEmision DATETIME NOT NULL DEFAULT GETDATE(),
+    Estado VARCHAR(20) NOT NULL DEFAULT 'Pendiente',
+    CONSTRAINT FK_Deudas_Operaciones FOREIGN KEY (IdOperacion) REFERENCES Operaciones(IdOperacion),
+    CONSTRAINT FK_Deudas_Conceptos FOREIGN KEY (IdConcepto) REFERENCES ConceptosCobro(IdConcepto)
+);
+GO
+
+-- 5. Tabla Cabecera de Pagos
+CREATE TABLE Pagos (
+    IdPago INT IDENTITY(1,1) PRIMARY KEY,
+    FechaPago DATETIME NOT NULL DEFAULT GETDATE(),
+    MetodoPago VARCHAR(50) NOT NULL,
+    MontoTotal DECIMAL(10,2) NOT NULL,
+    Observacion VARCHAR(200) NULL
+);
+GO
+
+-- 6. Tabla Detalle de Pagos (con UNIQUE en IdDeuda para evitar doble cobro)
+CREATE TABLE DetallePagos (
+    IdDetalle INT IDENTITY(1,1) PRIMARY KEY,
+    IdPago INT NOT NULL,
+    IdDeuda INT NOT NULL UNIQUE,
+    CONSTRAINT FK_DetallePagos_Pagos FOREIGN KEY (IdPago) REFERENCES Pagos(IdPago),
+    CONSTRAINT FK_DetallePagos_Deudas FOREIGN KEY (IdDeuda) REFERENCES Deudas(IdDeuda)
+);
+GO
+
+-- =============================================
+-- DATOS DE PRUEBA INICIALES
+-- =============================================
+
+INSERT INTO Clientes (RUC, RazonSocial, Contacto, Correo, Telefono) VALUES
+('20512345678', 'Importadora Pacífico S.A.C.', 'Carlos Mendoza', 'cmendoza@pacifico.com.pe', '987654321'),
+('20609876543', 'Logística Andina del Sur S.A.', 'Lucía Fernández', 'lfernandez@andina.pe', '912345678');
+
+INSERT INTO Operaciones (CodigoOperacion, Descripcion, IdCliente, Estado) VALUES
+('OP-2026-001', 'Importación Marítima Contenedor 40HC - Callao', 1, 'Activa'),
+('OP-2026-002', 'Despacho Aduanero Carga Aérea - Jorge Chávez', 2, 'Activa'),
+('OP-2026-003', 'Gestión Documentaria Interna B2B', NULL, 'Activa');
+
+INSERT INTO ConceptosCobro (Nombre, MontoBase) VALUES
+('Agenciamiento de Aduanas', 450.00),
+('Almacenaje y Custodia Portuaria', 320.00),
+('Transporte Local Callao - Lima', 280.00),
+('Tramitación de Permisos VUCE', 150.00);
+
+INSERT INTO Deudas (IdOperacion, IdConcepto, Periodo, Monto, Estado) VALUES
+(1, 1, '2026-12', 450.00, 'Pendiente'),
+(1, 2, '2026-12', 320.00, 'Pendiente'),
+(2, 3, '2026-12', 280.00, 'Pendiente');
+GO
