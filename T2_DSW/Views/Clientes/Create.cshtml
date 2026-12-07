@@ -1,0 +1,54 @@
+﻿@model T2_DSW.Models.Cliente
+
+@{
+    ViewData["Title"] = "Registrar Cliente B2B";
+}
+
+<div class="container mt-4">
+    <h2>Registrar Nuevo Cliente Corporativo</h2>
+    <hr />
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <form asp-action="Create" method="post" class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="RUC" class="form-label">RUC (11 dígitos)</label>
+            <input asp-for="RUC" class="form-control" maxlength="11" />
+            <span asp-validation-for="RUC" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="RazonSocial" class="form-label">Razón Social</label>
+            <input asp-for="RazonSocial" class="form-control" />
+            <span asp-validation-for="RazonSocial" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Contacto" class="form-label">Persona de Contacto</label>
+            <input asp-for="Contacto" class="form-control" />
+            <span asp-validation-for="Contacto" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Correo" class="form-label">Correo Corporativo</label>
+            <input asp-for="Correo" class="form-control" type="email" />
+            <span asp-validation-for="Correo" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Telefono" class="form-label">Teléfono</label>
+            <input asp-for="Telefono" class="form-control" />
+            <span asp-validation-for="Telefono" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Guardar Cliente</button>
+        <a asp-action="Index" class="btn btn-secondary">Volver</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

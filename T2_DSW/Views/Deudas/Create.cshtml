@@ -1,0 +1,54 @@
+﻿@model T2_DSW.Models.Deuda
+
+@{
+    ViewData["Title"] = "Emitir Deuda";
+}
+
+<div class="container mt-4">
+    <h2>Emitir Nueva Deuda por Operación</h2>
+    <hr />
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <form asp-action="Create" method="post" class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="IdOperacion" class="form-label">Operación Activa</label>
+            <select asp-for="IdOperacion" asp-items="ViewBag.Operaciones" class="form-select">
+                <option value="">-- Seleccione Operación --</option>
+            </select>
+            <span asp-validation-for="IdOperacion" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="IdConcepto" class="form-label">Concepto de Cobro</label>
+            <select asp-for="IdConcepto" asp-items="ViewBag.Conceptos" class="form-select">
+                <option value="">-- Seleccione Concepto --</option>
+            </select>
+            <span asp-validation-for="IdConcepto" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Periodo" class="form-label">Periodo (ej. 2026-12)</label>
+            <input asp-for="Periodo" class="form-control" placeholder="2026-12" />
+            <span asp-validation-for="Periodo" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Monto" class="form-label">Monto a Cobrar (S/)</label>
+            <input asp-for="Monto" class="form-control" type="number" step="0.01" />
+            <span asp-validation-for="Monto" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Emitir Deuda</button>
+        <a asp-action="Index" class="btn btn-secondary">Volver</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

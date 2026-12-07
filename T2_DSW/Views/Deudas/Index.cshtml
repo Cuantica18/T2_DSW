@@ -1,0 +1,78 @@
+﻿@model IEnumerable<T2_DSW.Models.Deuda>
+
+@{
+    ViewData["Title"] = "Deudas y Cobranzas B2B";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Deudas y Cobranzas B2B</h2>
+        <a asp-action="Create" class="btn btn-primary">+ Emitir Nueva Deuda</a>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Operación</th>
+                <th>Concepto de Cobro</th>
+                <th>Periodo</th>
+                <th>Monto (S/)</th>
+                <th>Fecha Emisión</th>
+                <th>Estado</th>
+                <th>Liquidación</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.IdDeuda</td>
+                    <td><strong>@item.CodigoOperacion</strong></td>
+                    <td>@item.NombreConcepto</td>
+                    <td>@item.Periodo</td>
+                    <td class="text-end">S/ @item.Monto.ToString("N2")</td>
+                    <td>@item.FechaEmision.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        <span class="badge @(item.Estado == "Pendiente" ? "bg-warning text-dark" : "bg-success")">
+                            @item.Estado
+                        </span>
+                    </td>
+                    <td>
+                        @if (item.Estado == "Pendiente")
+                        {
+                            <form asp-action="Pagar" asp-route-id="@item.IdDeuda" method="post" class="d-flex gap-1" onsubmit="return confirm('¿Confirmar el pago de S/ @item.Monto.ToString("N2")?');">
+                                <select name="metodoPago" class="form-select form-select-sm" style="width: 150px;">
+                                    <option value="Transferencia">Transferencia</option>
+                                    <option value="Depósito">Depósito</option>
+                                    <option value="Yape/Plin">Yape/Plin</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-success">Cobrar</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">Liquidado</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

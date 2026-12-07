@@ -1,0 +1,47 @@
+﻿@model T2_DSW.Models.Operacion
+
+@{
+    ViewData["Title"] = "Registrar Operación";
+}
+
+<div class="container mt-4">
+    <h2>Registrar Nueva Operación</h2>
+    <hr />
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <form asp-action="Create" method="post" class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="CodigoOperacion" class="form-label">Código de Operación (ej. OP-004)</label>
+            <input asp-for="CodigoOperacion" class="form-control" maxlength="20" />
+            <span asp-validation-for="CodigoOperacion" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Descripcion" class="form-label">Descripción del Despacho</label>
+            <input asp-for="Descripcion" class="form-control" maxlength="200" />
+            <span asp-validation-for="Descripcion" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="IdCliente" class="form-label">Cliente Corporativo (dejar vacío si es Interna)</label>
+            <select asp-for="IdCliente" asp-items="ViewBag.Clientes" class="form-select">
+                <option value="">-- Operación Interna B2B --</option>
+            </select>
+        </div>
+
+        <input type="hidden" asp-for="Estado" value="Activa" />
+
+        <button type="submit" class="btn btn-success">Guardar Operación</button>
+        <a asp-action="Index" class="btn btn-secondary">Volver</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
